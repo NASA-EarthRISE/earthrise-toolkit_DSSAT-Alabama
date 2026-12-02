@@ -1,0 +1,75 @@
+{
+  "defaultVariable": "LAI_mean",
+  "note": "Editable county-map variable catalog. Add a variable: add its property to county_map.geojson features, then add an entry here with a 5-stop colormap (light->dark). 'placeholder' marks sample (non-authoritative) data.",
+  "variables": [
+    {
+      "key": "LAI_mean",
+      "label": "Peak LAI",
+      "unit": "",
+      "decimals": 2,
+      "colormap": [
+        "#e5f5e0",
+        "#a1d99b",
+        "#74c476",
+        "#31a354",
+        "#006d2c"
+      ]
+    },
+    {
+      "key": "yield_pred",
+      "label": "Forecasted maize yield (kg/ha)",
+      "unit": " kg/ha",
+      "decimals": 0,
+      "source": "DSSAT latest_forecast",
+      "breaks": [2400, 2700, 3000, 3300],
+      "colormap": [
+        "#d73027",
+        "#fc8d59",
+        "#fee08b",
+        "#a6d96a",
+        "#1a9850"
+      ]
+    },
+    {
+      "key": "peak_doy",
+      "label": "Peak LAI day-of-year",
+      "unit": " DOY",
+      "decimals": 0,
+      "colormap": [
+        "#ffffcc",
+        "#c2e699",
+        "#78c679",
+        "#31a354",
+        "#006837"
+      ]
+    },
+    {
+      "key": "drought",
+      "label": "Drought severity (USDM DSCI, 2026-11-24)",
+      "unit": "",
+      "decimals": 0,
+      "source": "US Drought Monitor (droughtmonitor.unl.edu)",
+      "colormap": [
+        "#ffffb2",
+        "#fecc5c",
+        "#fd8d3c",
+        "#f03b20",
+        "#bd0026"
+      ]
+    },
+    {
+      "key": "crop_condition",
+      "label": "Crop condition (sample)",
+      "unit": "%",
+      "decimals": 0,
+      "placeholder": true,
+      "colormap": [
+        "#d7191c",
+        "#fdae61",
+        "#ffffbf",
+        "#a6d96a",
+        "#1a9641"
+      ]
+    }
+  ]
+}
