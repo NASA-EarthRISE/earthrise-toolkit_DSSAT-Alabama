@@ -14,6 +14,9 @@
 #static/
 db.sqlite3
 
+# Local Postgres/PostGIS dump (too large for git)
+/dssat_db
+
 .claude/
 nul
 spatialDSSAT/build
@@ -23,3 +26,7 @@ dssat_service/dssatservice.egg-info/dependency_links.txt
 dssat_service/dssatservice.egg-info/top_level.txt
 
 spatialDSSAT/spatialDSSAT.egg-info/
+
+AL_Ag/
+*:Zone.Identifier
+dssat/static/data/

@@ -39,7 +39,6 @@ const objToArray = (obj) => {
 function generate_charts() {
     document.getElementById("spinner_button").style.display = "block";
     document.getElementById("blur_div").style.display = "block";
-    document.body.style.overflow = "hidden";
     // var val_rate = document.getElementById('customRange2').value;
     // var val_dap = document.getElementById('customRange1').value;
     // if (val_dap && val_rate) {
@@ -62,16 +61,6 @@ function generate_charts() {
         daps=[0]
     if(rate.length===0)
         rate=[0]
-    var index = $("#stress_chart_water").data('highchartsChart');
-    var water_chart = Highcharts.charts[index];
-    index = $("#stress_chart_nitrogen").data('highchartsChart');
-    var nitro_chart = Highcharts.charts[index];
-    index = $("#column_chart").data('highchartsChart');
-    var column_chart = Highcharts.charts[index];
-    // index = $("#anomaly_chart").data('highchartsChart');
-    // var anomaly_chart = Highcharts.charts[index];
-    // index = $("#chart").data('highchartsChart');
-    // var chart = Highcharts.charts[index];
     var json_data = {
         'nitrogen_rate': rate,
         'nitrogen_dap': daps,
@@ -82,22 +71,24 @@ function generate_charts() {
         'admin1': admin1,
         'irrigation': irrigation
     }
-    var xhr = ajax_call('run-experiment/', json_data);
+    function hideSpinner() {
+        document.getElementById("spinner_button").style.display = "none";
+        document.getElementById("blur_div").style.display = "none";
+    }
+    var xhr = ajax_call('/demo/sensitivity/run-experiment/', json_data);
     xhr.done(function (data) {
         console.log(data);
         if(data.error.length===0) {
-            column_chart.addSeries(data.rdata, true);
-            nitro_chart.addSeries(data.stress_chart_nitrogen, true);
-            water_chart.addSeries(data.stress_chart_water, true);
-            document.getElementById("spinner_button").style.display = "none";
-            document.getElementById("blur_div").style.display = "none";
-            document.getElementById("charts_container").style.display = "block"
-            document.body.style.overflow = "auto";
+            document.getElementById("charts_container").style.display = "block";
+            if (window.addSensitivityExperiment) window.addSensitivityExperiment(data);
+            hideSpinner();
         }
         else {
+            hideSpinner();
             alert('Error: '+data.error)
         }
     });
+    xhr.fail(function () { hideSpinner(); alert('The simulation request failed. Please try again.'); });
     // }
     // else{
     //     alert('Please select all parameters in order to generate charts')
@@ -192,22 +183,7 @@ function addToBox() {
 
 function clear_charts() {
     document.getElementById("charts_container").style.display = "none"
-    var index = $("#stress_chart_water").data('highchartsChart');
-    var water_chart = Highcharts.charts[index];
-    index = $("#stress_chart_nitrogen").data('highchartsChart');
-    var nitro_chart = Highcharts.charts[index];
-    index = $("#column_chart").data('highchartsChart');
-    var column_chart = Highcharts.charts[index];
-
-    while (column_chart.series.length) {
-        column_chart.series[0].remove();
-    }
-    while (nitro_chart.series.length) {
-        nitro_chart.series[0].remove();
-    }
-    while (water_chart.series.length) {
-        water_chart.series[0].remove();
-    }
+    if (window.clearSensitivityExperiments) window.clearSensitivityExperiments();
     // index = $("#anomaly_chart").data('highchartsChart');
     // var anomaly_chart = Highcharts.charts[index];
     // var xhr = ajax_call('clear-charts/', {});

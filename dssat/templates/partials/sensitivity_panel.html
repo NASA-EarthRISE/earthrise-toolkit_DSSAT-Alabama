@@ -1,0 +1,81 @@
+{% load static %}
+<div class="ap-analysis" data-analysis="sensitivity">
+    <div id="blur_div" class="ap-overlay" style="display:none"></div>
+    <button id="spinner_button" class="ap-spinner btn btn-success" type="button" disabled style="display:none">
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        Running simulations&hellip;
+    </button>
+
+    <div class="ap-banner-construction">
+        This Sensitivity Analysis is under construction &mdash; results may be preliminary.
+    </div>
+
+    <div class="ap-section-head">
+        <h3>Maize yield forecast &mdash; <span id="admin1">{{ admin1 }}</span></h3>
+        <p>Simulated across the soil and weather variability within {{ admin1 }}, Alabama.</p>
+    </div>
+
+    <div class="ap-chart-grid">
+        <div class="ap-card"><div class="ap-card-title">Forecast yield distribution</div><div class="ap-chart"><canvas id="forecast_chart"></canvas></div></div>
+        <div class="ap-card"><div class="ap-card-title">Seasonal stress</div><div class="ap-chart"><canvas id="forecast_stress_chart"></canvas></div></div>
+    </div>
+
+    <div class="ap-card ap-controls">
+        <div class="ap-card-title">Explore your own scenario</div>
+        <p class="ap-muted">Set the management parameters and click <strong>Run experiment</strong>. Each run adds a series to the charts below.</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="startDate" class="form-label">Planting date</label>
+                <input id="startDate" class="form-control" type="date" value="2024-03-01" min="2000-01-01" max='{{ max_date|date:"Y-m-d" }}'/>
+                <label for="cultivar" class="form-label mt-2">Cultivar</label>
+                <select id="cultivar" class="form-select"></select>
+                <label for="irrigation" class="form-label mt-2">Irrigation</label>
+                <select name="irrigation" id="irrigation" class="form-select">
+                    <option value="yes">Apply irrigation as needed</option>
+                    <option value="no" selected>Don't apply irrigation</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Nitrogen fertilizer</label>
+                <table class="table table-sm table-bordered align-middle" id="nitrogen_table">
+                    <thead>
+                        <tr><th>Days after planting</th><th>Rate (kg N/ha)</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="number" class="form-control form-control-sm" id="nitro_dap" min="0" max="200"/></td>
+                            <td><input type="number" class="form-control form-control-sm" id="nitro_rate" min="0" max="999"/></td>
+                            <td><button class="btn btn-sm btn-outline-success" type="button" onclick="addToBox()">+</button></td>
+                        </tr>
+                        <tr></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="d-flex justify-content-center mt-2">
+            <button class="btn btn-success m-1" type="button" onclick="generate_charts()">Run experiment</button>
+            <button class="btn btn-outline-secondary m-1" type="button" onclick="clear_charts()">Clear charts</button>
+        </div>
+    </div>
+
+    <div id="charts_container" style="display:none">
+        <div class="ap-card"><div class="ap-card-title">Simulated yield by scenario</div><div class="ap-chart"><canvas id="column_chart"></canvas></div></div>
+        <div class="ap-chart-grid">
+            <div class="ap-card"><div class="ap-card-title">Water stress</div><div class="ap-chart"><canvas id="stress_chart_water"></canvas></div></div>
+            <div class="ap-card"><div class="ap-card-title">Nitrogen stress</div><div class="ap-chart"><canvas id="stress_chart_nitrogen"></canvas></div></div>
+        </div>
+    </div>
+
+    <div aria-live="polite" aria-atomic="true" id="simulation-status" class="visually-hidden"></div>
+
+    <script>
+        var cultivar_types = {{ cultivar_types|safe }};
+        var cultivar_codes = {{ cultivar_codes|safe }};
+        var admin1 = '{{ admin1|safe }}';
+        var admin1_country = '{{ admin1_country|safe }}';
+        var max_date = '{{ max_date|date:"Y-m-d" }}';
+    </script>
+    <script id="sens-yield-data" type="application/json">{{ yield_json|safe }}</script>
+    <script id="sens-stress-data" type="application/json">{{ stress_json|safe }}</script>
+    <script src="{% static 'js/sensitivity.js' %}"></script>
+</div>

@@ -1,0 +1,88 @@
+<!-- Irrigation economic-analysis tool. Requires Chart.js + js/econ.js + css/style.css. -->
+<div class="m-auto econ-section" style="width:90%">
+    <div class="ap-section-head">
+        <h3>Irrigation Economic Analysis</h3>
+        <p>Simulated net present value of adopting irrigation over a 10-year horizon for this county.</p>
+    </div>
+    <div class="ap-banner-construction">
+        Demo data &mdash; figures are illustrative placeholders generated in your browser, not DSSAT or economic-model output.
+    </div>
+
+    <!-- Control panel: full width, across the top -->
+    <div class="row m-2">
+        <div class="col-12">
+            <div class="card mb-3">
+                <div class="card-header fw-bold">Farm configuration</div>
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-sm-6 col-lg-4">
+                            <label for="econWellDepth" class="form-label">Well depth: <span id="econWellDepthVal">250</span> ft</label>
+                            <input type="range" class="form-range" id="econWellDepth" min="50" max="800" step="10" value="250">
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <label for="econAcreage" class="form-label">Acreage planted (ac)</label>
+                            <input type="number" class="form-control" id="econAcreage" min="10" max="5000" step="10" value="130">
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <label for="econDistance" class="form-label">Distance to power source (miles)</label>
+                            <input type="number" class="form-control" id="econDistance" min="0" max="50" step="0.5" value="2">
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <label class="form-label d-block">Power source</label>
+                            <div class="btn-group w-100" role="group" aria-label="Power source">
+                                <input type="radio" class="btn-check" name="econPower" id="econPowerElectric" value="electric" checked>
+                                <label class="btn btn-outline-success" for="econPowerElectric">Electric</label>
+                                <input type="radio" class="btn-check" name="econPower" id="econPowerDiesel" value="diesel">
+                                <label class="btn btn-outline-success" for="econPowerDiesel">Diesel</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <label for="econMetric" class="form-label">Profitability metric</label>
+                            <select class="form-select" id="econMetric" aria-label="Profitability metric">
+                                <option value="economic" selected>Economic (includes land rent)</option>
+                                <option value="accounting">Accounting (excludes land rent)</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-4 d-flex align-items-end">
+                            <button id="econRunBtn" class="btn btn-primary w-100" type="button">Run analysis</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="row g-3 m-2 mb-3">
+        <div class="col-6 col-xl-3">
+            <div class="econ-kpi econ-kpi--blue h-100">
+                <div class="econ-kpi-label">Mean NPV</div>
+                <div class="econ-kpi-value" id="econMeanNpv">&mdash;</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="econ-kpi econ-kpi--teal h-100">
+                <div class="econ-kpi-label">Median NPV</div>
+                <div class="econ-kpi-value" id="econMedianNpv">&mdash;</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="econ-kpi econ-kpi--green h-100">
+                <div class="econ-kpi-label">P(NPV &gt; $0)</div>
+                <div class="econ-kpi-value" id="econProb0">&mdash;</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="econ-kpi econ-kpi--gold h-100">
+                <div class="econ-kpi-label">P(NPV &gt; $50k)</div>
+                <div class="econ-kpi-value" id="econProb50">&mdash;</div>
+            </div>
+        </div>
+    </div>
+    <div class="row m-2">
+        <div class="col-12">
+            <div class="card econ-chart-card mb-3"><div class="card-body"><div class="econ-chart-wrap"><canvas id="econNpvHist"></canvas></div></div></div>
+            <div class="card econ-chart-card"><div class="card-body"><div class="econ-chart-wrap"><canvas id="econScenario"></canvas></div></div></div>
+        </div>
+    </div>
+</div>

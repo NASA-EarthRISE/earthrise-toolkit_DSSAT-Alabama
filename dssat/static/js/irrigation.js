@@ -1,170 +1,95 @@
-function roundData(arr) {
-    return arr.map(val => Math.round(val));  // Rounding to integer
-}
+// Irrigation charts, rendered with Chart.js from the injected JSON data islands.
+// Exposed as window.loadIrrigationChart(skin); called by the panel driver after
+// the irrigation fragment is injected. `skin` is 'classic' | 'enhanced'.
+(function () {
+    const charts = {};
+    const round = v => Math.round(v);
+    const mean = a => (a.length ? a.reduce((p, q) => p + q, 0) / a.length : 0);
+    const read = id => JSON.parse(document.getElementById(id).textContent);
 
-function loadChart() {
-
-    // -----------------------------
-    //  FIRST CHART – Long-Term Avg (Distinct Green Shades)
-    // -----------------------------
-    const categories = JSON.parse(document.getElementById('categories-data').textContent);
-    const rainfed = JSON.parse(document.getElementById('rainfed-data').textContent);
-    const irrigated = JSON.parse(document.getElementById('irrigated-data').textContent);
-
-    Highcharts.chart('container', {
-        chart: { type: 'column' },
-        title: { text: 'Long-Term Average Yield' },
-        xAxis: { categories },
-        yAxis: {
-            min: 0,
-            title: { text: 'Average Yield (bu/ac)' }
-        },
-        tooltip: { valueSuffix: ' bu/ac' },
-        plotOptions: {
-            column: { dataLabels: { enabled: true }, groupPadding: 0.1 }
-        },
-        legend: { reversed: false },
-        series: [
-            {
-                name: 'Rainfed',
-                data: roundData(rainfed),  // Rounded to integer
-                color: '#A3D39C'  // Lighter green for Rainfed
-            },
-            {
-                name: 'Irrigated',
-                data: roundData(irrigated),  // Rounded to integer
-                color: '#388E3C'  // Darker green for Irrigated
-            }
-        ]
-    });
-
-    // ----------------------------------------
-    //  SECOND CHART – Yearly Rainfed/Irrigated (Shades of Green)
-    // ----------------------------------------
-    const years = JSON.parse(document.getElementById('years').textContent);
-    const rainfed_year = JSON.parse(document.getElementById('rainfed-data-year').textContent);
-    const irrigated_year = JSON.parse(document.getElementById('irrigated-data-year').textContent);
-
-    Highcharts.chart('container_by_year', {
-        chart: { type: 'column' },
-        title: { text: 'County Corn Yields by Year' },
-        xAxis: { categories: years },
-        yAxis: {
-            min: 0,
-            title: { text: 'Average Yield (bu/ac)' }
-        },
-        tooltip: { shared: true, valueSuffix: ' bu/ac' },
-        plotOptions: {
-            column: { dataLabels: { enabled: true }, groupPadding: 0.1 }
-        },
-        legend: { reversed: false },
-        series: [
-            {
-                name: 'Rainfed',
-                data: roundData(rainfed_year),  // Rounded to integer
-                color: '#A5D6A7'  // Lighter green for Rainfed
-            },
-            {
-                name: 'Irrigated',
-                data: roundData(irrigated_year),  // Rounded to integer
-                color: '#388E3C'  // Darker green for Irrigated
-            }
-        ]
-    });
-
-    // ----------------------------------------
-    //  THIRD CHART – Stacked Means Only (Swap default blue/purple colors)
-    // ----------------------------------------
-    const precip_mean_year = JSON.parse(document.getElementById('precipitation-mean-year').textContent);
-    const irrigated_mean_year = JSON.parse(document.getElementById('irrigated-mean-year').textContent);
-
-    Highcharts.chart('stacked_year_container', {
-        chart: { type: 'column' },
-        title: { text: 'Irrigated and Precipitation' },
-        xAxis: { categories: years },
-        yAxis: {
-            min: 0,
-            title: { text: 'Total Water (in)' }
-        },
-        tooltip: { shared: true, valueSuffix: ' in' },
-        plotOptions: {
-            column: {
-                stacking: 'normal',
-                dataLabels: { enabled: true }
-            }
-        },
-        legend: { reversed: false },
-
-        // Swapping default blue and purple for Rainfed and Precipitation
-        series: [
-              {
-                name: 'Irrigated Mean',  // Now using purple for Rainfed Mean
-                data: roundData(irrigated_mean_year),  // Rounded to integer
-                color: '#9B59B6'
-            },
-            {
-                name: 'Precipitation Mean',  // Now using blue for Precipitation Mean
-                data: roundData(precip_mean_year),  // Rounded to integer
-                color: '#4A90E2'
-            },
-
-        ]
-    });
-
-    // ----------------------------------------
-    //  FOURTH CHART – Donut Chart of Means (Swap Blue and Purple Colors)
-    // ----------------------------------------
-
-    function average(arr) {
-        if (!arr.length) return 0;
-        return Math.round((arr.reduce((a, b) => a + b, 0) / arr.length));  // Round to integer
+    function destroy() {
+        Object.keys(charts).forEach(k => { if (charts[k]) { charts[k].destroy(); charts[k] = null; } });
     }
 
-    const overall_precip_mean = average(precip_mean_year);
-    const overall_irrigated_mean = average(irrigated_mean_year);
+    function make(id, config) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        charts[id] = new Chart(el, config);
+    }
 
-    Highcharts.chart('donut_means_container', {
-        chart: { type: 'pie' },
-        title: { text: 'Irrigated and Precipitation (All Years)' },
-        legend: {
-            enabled: true,
-            align: 'center',
-            verticalAlign: 'bottom'
-        },
-        plotOptions: {
-            pie: {
-                innerSize: '50%',
-                dataLabels: {
-                    enabled: true,
-                    format: '{point.name}: {point.y} in'
+    window.loadIrrigationChart = function (skin) {
+        skin = skin || 'enhanced';
+        if (typeof Chart === 'undefined') return;
+        const pal = skin === 'enhanced'
+            ? { rainfed: '#9bd49b', irrigated: '#1a9850', irrMean: '#7b4bd1', precipMean: '#2f80ed' }
+            : { rainfed: '#A3D39C', irrigated: '#388E3C', irrMean: '#9B59B6', precipMean: '#4A90E2' };
+        const baseOpts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } };
+
+        destroy();
+
+        const categories = read('categories-data');
+        const rainfed = read('rainfed-data').map(round);
+        const irrigated = read('irrigated-data').map(round);
+        make('container', {
+            type: 'bar',
+            data: { labels: categories, datasets: [
+                { label: 'Rainfed', data: rainfed, backgroundColor: pal.rainfed },
+                { label: 'Irrigated', data: irrigated, backgroundColor: pal.irrigated }
+            ] },
+            options: Object.assign({}, baseOpts, {
+                scales: { y: { beginAtZero: true, title: { display: true, text: 'Yield (bu/ac)' } } }
+            })
+        });
+
+        const years = read('years');
+        const rainfed_year = read('rainfed-data-year').map(round);
+        const irrigated_year = read('irrigated-data-year').map(round);
+        make('container_by_year', {
+            type: 'bar',
+            data: { labels: years, datasets: [
+                { label: 'Rainfed', data: rainfed_year, backgroundColor: pal.rainfed },
+                { label: 'Irrigated', data: irrigated_year, backgroundColor: pal.irrigated }
+            ] },
+            options: Object.assign({}, baseOpts, {
+                scales: { x: { ticks: { maxTicksLimit: 12 } }, y: { beginAtZero: true, title: { display: true, text: 'Yield (bu/ac)' } } }
+            })
+        });
+
+        // Enhanced-skin KPI tiles (populated only if present).
+        const kpiR = document.getElementById('irrKpiRainfed');
+        if (kpiR) {
+            const mr = mean(rainfed_year), mi = mean(irrigated_year);
+            kpiR.textContent = round(mr) + ' bu/ac';
+            document.getElementById('irrKpiIrrigated').textContent = round(mi) + ' bu/ac';
+            document.getElementById('irrKpiBenefit').textContent = '+' + round(mi - mr) + ' bu/ac';
+        }
+
+        const precip_mean_year = read('precipitation-mean-year').map(round);
+        const irrigated_mean_year = read('irrigated-mean-year').map(round);
+        make('stacked_year_container', {
+            type: 'bar',
+            data: { labels: years, datasets: [
+                { label: 'Irrigation', data: irrigated_mean_year, backgroundColor: pal.irrMean },
+                { label: 'Precipitation', data: precip_mean_year, backgroundColor: pal.precipMean }
+            ] },
+            options: Object.assign({}, baseOpts, {
+                scales: {
+                    x: { stacked: true, ticks: { maxTicksLimit: 12 } },
+                    y: { stacked: true, beginAtZero: true, title: { display: true, text: 'Total water (in)' } }
                 }
-            }
-        },
-        tooltip: { pointFormat: '<b>{point.y} in</b>' },
-        series: [
-            {
-                name: 'Overall Mean',
-                data: [
-                    {
-                        name: 'Precipitation Mean',
-                        y: overall_precip_mean,
-                        color: '#4A90E2' // Blue for Precipitation
-                    },
-                    {
-                        name: 'Irrigated Mean',
-                        y: overall_irrigated_mean,
-                        color: '#9B59B6' // Purple for Rainfed
-                    }
-                ]
-            }
-        ]
-    });
+            })
+        });
 
-}
+        make('donut_means_container', {
+            type: 'doughnut',
+            data: {
+                labels: ['Precipitation', 'Irrigation'],
+                datasets: [{ data: [mean(precip_mean_year), mean(irrigated_mean_year)], backgroundColor: [pal.precipMean, pal.irrMean] }]
+            },
+            options: Object.assign({}, baseOpts, { cutout: '55%' })
+        });
 
-loadChart();
-
-document.getElementById('submitBtn').addEventListener('click', function(event) {
-    event.preventDefault();
-    loadChart();
-});
+        const submit = document.getElementById('irrSubmitBtn');
+        if (submit) submit.onclick = function () { window.loadIrrigationChart(skin); };
+    };
+})();

@@ -6,12 +6,14 @@
 
     <script src="{% static 'js/highcharts/highcharts.js' %}"></script>
     <script src="{% static 'js/highcharts/accessibility.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <meta name="referrer" content="strict-origin-when-cross-origin">
 </head>
 
 <body>
 <a href="#main-content" class="visually-hidden-focusable">Skip to main content</a>
+{% if not request.GET.embed %}
 <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #0077c8;height: 70px" role="navigation" aria-label="Main navigation">
     <div class="container-fluid">
         <a class="navbar-brand" href="{% url 'home' %}">
@@ -36,6 +38,7 @@
         </div>
     </div>
 </nav>
+{% endif %}
 
 <main id="main-content">
 <div class="m-auto" style="width:90%">
@@ -88,6 +91,11 @@
     </div>
 </div>
 
+{% if not request.GET.embed %}
+<!-- ECONOMIC ANALYSIS (hidden in embed mode; shown as its own panel tab instead) -->
+{% include 'partials/econ_tool.html' %}
+{% endif %}
+
 <!-- CLEAN JSON SCRIPT TAGS (NO EXTRA WHITESPACE!) -->
 <script id="categories-data" type="application/json">{{ categories|safe }}</script>
 <script id="rainfed-data" type="application/json">{{ rainfed|safe }}</script>
@@ -102,12 +110,15 @@
 <script id="irrigated-mean-year" type="application/json">{{ irrigated_mean_year|safe }}</script>
 
 <script src="{% static 'js/irrigation.js' %}"></script>
+<script src="{% static 'js/econ.js' %}"></script>
 </div>
 </main>
+{% if not request.GET.embed %}
 <footer class="footer" role="contentinfo">
   <div style="display: flex; align-items: center; padding-left: 15px; height: 100%;">
     <img src="{% static 'img/UAH_wht_logo.png' %}" alt="University of Alabama in Huntsville logo" style="height:30px;">
   </div>
 </footer>
+{% endif %}
 </body>
 </html>

@@ -18,6 +18,7 @@ from django.contrib import admin
 from dssat.api import regions_geojson
 from dssat.views import run_experiment
 from dssat.views import home, sensitivity_charts, irrigation_charts, about,clear_charts
+from dssat.views import economic
 from django.urls import path
 
 urlpatterns = [
@@ -28,6 +29,7 @@ urlpatterns = [
 
     path('demo/sensitivity/',sensitivity_charts,name='sensitivity-charts'),
     path('demo/irrigation/',irrigation_charts,name='irrigation_charts'),
+    path('demo/economic/',economic,name='economic'),
     path('demo/sensitivity/validation-char/t',home,name='validation-chart'),
     # path('charts/<str:admin1>/baseline-chart/',baseline,name='baseline-chart'),
     path('demo/sensitivity/run-experiment/',run_experiment,name='run-experiment'),

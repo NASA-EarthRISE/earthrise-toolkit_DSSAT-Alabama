@@ -9,6 +9,39 @@
         <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <style>
       .navbar .nav-link { color: #ffffff !important; }
+      body { background: #f6f8fa; }
+      .about-hero {
+        background: linear-gradient(135deg, #0077c8, #004e86);
+        color: #fff;
+        padding: 42px 0 36px;
+      }
+      .about-hero h2 { font-weight: 700; }
+      .about-hero p { font-size: 1.05rem; opacity: 0.95; max-width: 760px; }
+      .section-title { font-weight: 700; color: #004080; margin-bottom: 4px; }
+      .section-lead { color: #5a6672; margin-bottom: 22px; }
+      .feature-card {
+        background: #fff; border: 1px solid #e3e8ee; border-radius: 12px;
+        padding: 18px 20px; height: 100%; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      }
+      .feature-card h3 { font-size: 1.05rem; font-weight: 700; color: #1f2d3d; }
+      .team-card {
+        background: #fff; border: 1px solid #e3e8ee; border-top: 4px solid #0077c8;
+        border-radius: 12px; padding: 22px; height: 100%; box-shadow: 0 1px 6px rgba(0,0,0,.08);
+      }
+      .team-photo {
+        width: 76px; height: 76px; border-radius: 50%;
+        object-fit: cover; object-position: center 28%;
+        margin-bottom: 12px; border: 3px solid #e3e8ee;
+      }
+      .team-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 2px; }
+      .team-role { color: #0077c8; font-weight: 600; font-size: .9rem; margin-bottom: 10px; }
+      .team-card p { color: #2b3440; font-size: .92rem; line-height: 1.55; }
+      .partners-band {
+        background: #ffffff; border: 1px solid #e3e8ee; border-radius: 12px; padding: 28px;
+        display: flex; flex-wrap: wrap; gap: 48px; align-items: center; justify-content: center;
+      }
+      .partners-band img { height: 56px; width: auto; }
+      .partners-caption { color: #5a6672; font-size: .85rem; margin-top: 10px; text-align: center; }
     </style>
 </head>
 <body>
@@ -42,13 +75,112 @@
   </div>
 </nav>
 <main id="main-content">
-<div class="container">
-    <div class="row">
-        <div class="col mt-4">
-            <h2>Information about this website (coming soon..)</h2>
-            </div>
+  <section class="about-hero">
+    <div class="container">
+      <h2>About DSSAT-Web Alabama</h2>
+      <p>
+        DSSAT-Web Alabama is an interactive decision-support tool that delivers county-level maize (corn)
+        yield forecasts for the state of Alabama. It couples the DSSAT crop simulation model with satellite
+        Earth observations, weather and climate data, and soil information to simulate the growing season
+        under local conditions &mdash; helping growers, advisors, and agencies anticipate the season ahead.
+      </p>
+    </div>
+  </section>
+
+  <div class="container my-5">
+    <h2 class="section-title">What the tool does</h2>
+    <p class="section-lead">Explore the forecast across Alabama's 67 counties and dig into the drivers behind it.</p>
+    <div class="row g-3">
+      <div class="col-md-3 col-sm-6">
+        <div class="feature-card">
+          <h3>County forecast map</h3>
+          <p class="mb-0 text-secondary">Choropleth of forecasted yield, peak LAI, and US Drought Monitor conditions, selectable by variable.</p>
         </div>
-</div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="feature-card">
+          <h3>Sensitivity analysis</h3>
+          <p class="mb-0 text-secondary">See how planting date, cultivar, nitrogen, and irrigation choices shift the simulated yield distribution.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="feature-card">
+          <h3>Irrigation &amp; economics</h3>
+          <p class="mb-0 text-secondary">Compare rainfed vs. irrigated outcomes and evaluate the net present value of irrigation investment.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="feature-card">
+          <h3>Seasonal updates</h3>
+          <p class="mb-0 text-secondary">A regularly updated forecast report highlights state highs, lows, and conditions at a glance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container my-5">
+    <h2 class="section-title">The team</h2>
+    <p class="section-lead">Developed by researchers at the University of Alabama in Huntsville (UAH) Earth System Science Center.</p>
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="team-card">
+          <img class="team-photo" src="{% static 'img/vikalp_mishra.jpg' %}" alt="Vikalp Mishra">
+          <h3>Vikalp Mishra</h3>
+          <div class="team-role">Research Scientist &middot; UAH Earth System Science Center</div>
+          <p>
+            Vikalp Mishra is a research scientist at the University of Alabama in Huntsville whose work centers on
+            hydrology, drought monitoring, and agricultural water resources. He applies satellite Earth observations
+            together with land-surface and crop modeling to turn environmental data into actionable information for
+            food and water security. On DSSAT-Web Alabama he helps translate crop-model simulations and drought
+            indicators into the county-level forecasts presented here.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="team-card">
+          <img class="team-photo" src="{% static 'img/lee_ellenburg.jpg' %}" alt="Dr. W. Lee Ellenburg">
+          <h3>Dr. W. Lee Ellenburg</h3>
+          <div class="team-role">Associate Professor, Atmospheric &amp; Earth Science, UAH &middot; Alabama State Climatologist</div>
+          <p>
+            Dr. W. Lee Ellenburg is an Associate Professor in the Department of Atmospheric and Earth Science at the
+            University of Alabama in Huntsville (UAH) and is the Alabama State Climatologist. His research seeks to
+            better understand the interactions among climate, land surface processes, and water resources, with an
+            emphasis on drought, hydroclimatology, hydrology, evapotranspiration, soil moisture, and agricultural
+            water management. By integrating field observations, remote sensing, environmental modeling, and data
+            science, his work advances both the fundamental understanding of the hydrologic cycle and the development
+            of practical tools for water resource planning and climate resilience.
+          </p>
+          <p>
+            As Alabama State Climatologist, Dr. Ellenburg provides climate science and decision support to state and
+            federal agencies, emergency managers, agricultural producers, and water managers throughout Alabama. He
+            leads efforts to improve drought monitoring, expand environmental observing networks, and strengthen
+            climate services that support informed decision-making.
+          </p>
+          <p>
+            At UAH, Dr. Ellenburg teaches hydrology and related courses while mentoring graduate and undergraduate
+            students in water resources, hydroclimatology, and environmental data science. His research is supported
+            by NOAA, NASA, USDA, the U.S. Geological Survey, and other federal and state partners.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container my-5">
+    <h2 class="section-title">Partners</h2>
+    <p class="section-lead">Built through collaboration across universities and NASA-supported programs.</p>
+    <div class="partners-band">
+      <img src="{% static 'img/uah_logo_blue.svg' %}" alt="University of Alabama in Huntsville">
+      <img src="{% static 'img/auburn_logo.svg' %}" alt="Auburn University">
+    </div>
+    <p class="partners-caption">University of Alabama in Huntsville &middot; Auburn University &middot; NASA EarthRISE</p>
+  </div>
 </main>
+
+<footer class="py-3" style="background-color: #0077c8;">
+  <div class="container d-flex align-items-center">
+    <img src="{% static 'img/UAH_wht_logo.png' %}" alt="University of Alabama in Huntsville logo" style="height:30px;">
+  </div>
+</footer>
 </body>
 </html>

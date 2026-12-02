@@ -91,6 +91,7 @@
     console.log(max_date);
   </script>
 
+  {% if not request.GET.embed %}
   <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #0077c8;height: 70px" role="navigation" aria-label="Main navigation">
     <div class="container-fluid">
  <a class="navbar-brand" href="{% url 'home' %}">
@@ -113,7 +114,15 @@
       </div>
     </div>
   </nav>
+  {% endif %}
   <main id="main-content">
+  <div class="alert alert-warning d-flex align-items-center m-0 rounded-0 border-0" role="alert"
+       style="background-color: #fff3cd; color: #664d03; justify-content: center; font-weight: 500;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" class="me-2" aria-hidden="true">
+      <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+    </svg>
+    <span>This Sensitivity Analysis page is under construction. Results shown may be incomplete or preliminary.</span>
+  </div>
   <div class="m-auto" style="width:85%">
   <div id="blur_div" style="position: fixed; background: #ffffffa6; overflow: hidden; display: none; /* z-index: 999; */ z-index: 500; inset: 0">
   </div>
@@ -281,11 +290,13 @@
     {{ stress_chart_water|safe }}
     {{ stress_chart_nitrogen|safe }}
   </script>
+{% if not request.GET.embed %}
 <footer class="footer" role="contentinfo">
   <div style="display: flex; align-items: center; padding-left: 15px; height: 100%;">
     <img src="{% static 'img/UAH_wht_logo.png' %}" alt="University of Alabama in Huntsville logo" style="height:30px;">
   </div>
 </footer>
+{% endif %}
 
 </body>
 </html>

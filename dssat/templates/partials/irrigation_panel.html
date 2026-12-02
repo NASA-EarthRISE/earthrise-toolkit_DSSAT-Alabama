@@ -1,0 +1,51 @@
+<div class="ap-analysis" data-analysis="irrigation">
+    <div class="ap-banner-construction">
+        This Irrigation Analysis is under construction &mdash; results may be preliminary.
+    </div>
+    <div class="ap-section-head">
+        <h3>Irrigation outlook</h3>
+        <p>Long-term rainfed vs. irrigated maize yield and seasonal water for {{ admin1 }}.</p>
+    </div>
+
+    <div class="ap-card ap-controls">
+        <div class="row g-2 align-items-end">
+            <div class="col-sm">
+                <label for="cultivarSelect" class="form-label">Cultivar</label>
+                <select class="form-select form-select-sm" id="cultivarSelect">
+                    {% for name in cultivars %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-sm">
+                <label for="soilSelect" class="form-label">Soil type</label>
+                <select class="form-select form-select-sm" id="soilSelect">
+                    {% for name in soil_types %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-auto">
+                <button id="irrSubmitBtn" class="btn btn-primary btn-sm" type="button">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ap-kpis enhanced-only">
+        <div class="ap-kpi ap-kpi--amber"><div class="ap-kpi-label">Avg rainfed yield</div><div class="ap-kpi-value" id="irrKpiRainfed">&mdash;</div></div>
+        <div class="ap-kpi ap-kpi--green"><div class="ap-kpi-label">Avg irrigated yield</div><div class="ap-kpi-value" id="irrKpiIrrigated">&mdash;</div></div>
+        <div class="ap-kpi ap-kpi--blue"><div class="ap-kpi-label">Irrigation benefit</div><div class="ap-kpi-value" id="irrKpiBenefit">&mdash;</div></div>
+    </div>
+
+    <div class="ap-chart-grid">
+        <div class="ap-card"><div class="ap-card-title">Long-term average yield</div><div class="ap-chart"><canvas id="container"></canvas></div></div>
+        <div class="ap-card"><div class="ap-card-title">Yield by year</div><div class="ap-chart"><canvas id="container_by_year"></canvas></div></div>
+        <div class="ap-card"><div class="ap-card-title">Water by year</div><div class="ap-chart"><canvas id="stacked_year_container"></canvas></div></div>
+        <div class="ap-card"><div class="ap-card-title">Water balance</div><div class="ap-chart"><canvas id="donut_means_container"></canvas></div></div>
+    </div>
+
+    <script id="categories-data" type="application/json">{{ categories|safe }}</script>
+    <script id="rainfed-data" type="application/json">{{ rainfed|safe }}</script>
+    <script id="irrigated-data" type="application/json">{{ irrigated|safe }}</script>
+    <script id="rainfed-data-year" type="application/json">{{ rainfed_year|safe }}</script>
+    <script id="irrigated-data-year" type="application/json">{{ irrigated_year|safe }}</script>
+    <script id="years" type="application/json">{{ years|safe }}</script>
+    <script id="precipitation-mean-year" type="application/json">{{ precip_mean_year|safe }}</script>
+    <script id="irrigated-mean-year" type="application/json">{{ irrigated_mean_year|safe }}</script>
+</div>

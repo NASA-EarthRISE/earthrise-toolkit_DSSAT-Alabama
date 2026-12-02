@@ -54,6 +54,11 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'DssatWeb.urls'
 
+# Allow the app to frame its own pages (the home-map slide-in analysis panel
+# loads Sensitivity/Irrigation/Economic in same-origin iframes). Cross-origin
+# framing stays blocked.
+X_FRAME_OPTIONS = 'SAMEORIGIN'
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',

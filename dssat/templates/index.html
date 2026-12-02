@@ -28,6 +28,7 @@
     <script src="https://code.highcharts.com/modules/export-data.js"></script>
     <script src="https://code.highcharts.com/modules/no-data-to-display.js"></script>
     <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body style="overflow-y: hidden">
 <a href="#main-content" class="visually-hidden-focusable">Skip to main content</a>
@@ -63,36 +64,80 @@
   </div>
 </nav>
 <main id="main-content">
-<div class="container-fluid p-0">
-    <div class="row h-100">
-
-        <div class="col-md-12 h-100">
-            <div class="row h-100">
-
-                <div class="col-md-12 h-100">
-                <div id="map-container">
-    <div id="map" role="application" aria-label="Interactive map of Alabama counties showing forecasted maize yield by region. Click a county to explore simulation results."></div>
-</div>
-
-
-                </div>
-            </div>
-        </div>
+{% if forecast_report %}
+<section class="forecast-widget" aria-label="Latest forecast report">
+    <div class="fw-header">
+        <div class="fw-eyebrow">Latest forecast</div>
+        <div class="fw-title">{{ forecast_report.title }}</div>
+        <div class="fw-date">{{ forecast_report.report_date|date:"F j, Y" }}</div>
     </div>
-
-</div>
+    <div class="fw-body">
+        {% if forecast_report.summary %}
+        <div class="fw-summary">{{ forecast_report.summary|linebreaks }}</div>
+        {% endif %}
+        {% if forecast_report.metrics.all %}
+        <div class="fw-cards">
+            {% for m in forecast_report.metrics.all %}
+            <div class="fw-card fw-card--{{ m.emphasis }}">
+                <div class="fw-card-label">{{ m.label }}</div>
+                <div class="fw-card-value">{{ m.value }}{% if m.unit %}<span class="fw-card-unit">{{ m.unit }}</span>{% endif %}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+<div id="map-shell">
+    <div id="map-container">
+        <div id="map" role="application" aria-label="Interactive map of Alabama counties showing forecasted maize yield by region. Click a county to explore simulation results."></div>
+    </div>
 <div id="floating_div" role="region" aria-label="Region yield summary" aria-live="polite" style="width: 300px;
     max-width: calc(100vw - 40px);
     background-color: white;
     position: fixed;
     z-index: 999;
-    top: 300px;
-    left: 20px;
-    border-radius: 20px;
-    padding: 10px;">
+    bottom: 62px;
+    left: 16px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    padding: 10px 14px;">
     Please click on one of the regions to explore more.
 </div>
+{% if enable_slide_panel %}
+<aside id="analysis-panel" class="analysis-panel" aria-hidden="true" aria-label="County analysis panel">
+    <div class="ap-resizer" id="apResizer" title="Drag to resize" aria-hidden="true"></div>
+    <div class="ap-header">
+        <div class="ap-header-main">
+            <div class="ap-eyebrow">County analysis</div>
+            <div class="ap-title" id="apCounty">&mdash;</div>
+        </div>
+        <button type="button" class="ap-close" id="apClose" aria-label="Close analysis panel">&times;</button>
+    </div>
+    <div class="ap-tabs" role="tablist">
+        <button class="ap-tab active" data-tab="irr" role="tab" aria-selected="true" type="button">Irrigation</button>
+        <button class="ap-tab" data-tab="econ" role="tab" aria-selected="false" type="button">Economic</button>
+        <button class="ap-tab" data-tab="sens" role="tab" aria-selected="false" type="button">Sensitivity</button>
+    </div>
+    <div class="ap-body">
+        <div class="ap-loading" id="apLoading" hidden><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></div></div>
+        <div class="ap-content active" id="apContentIrr"></div>
+        <div class="ap-content" id="apContentEcon">{% include 'partials/econ_tool.html' %}</div>
+        <div class="ap-content" id="apContentSens"></div>
+    </div>
+</aside>
+{% endif %}
+</div>
 </main>
+<script>
+    const MAP_DATA_URL = "{% static 'data/county_map.geojson' %}";
+    const MAP_CONFIG_URL = "{% static 'data/map_config.json' %}";
+    const SLIDE_IN_PANEL = {{ enable_slide_panel|yesno:"true,false" }};
+</script>
+<script src="{% static 'js/irrigation.js' %}"></script>
+<script src="{% static 'js/econ.js' %}"></script>
+<script src="{% static 'js/utils.js' %}"></script>
+<script src="{% static 'js/sensitivity_charts.js' %}"></script>
 <script src="{% static 'js/script.js' %}"></script>
 <script src="{% static 'highcharts_config/baseline_template.js' %}"></script>
 <footer class="footer" role="contentinfo">

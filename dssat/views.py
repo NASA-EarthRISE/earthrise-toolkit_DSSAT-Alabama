@@ -6,7 +6,7 @@ import pandas
 import psycopg2
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from highcharts_core.chart import Chart
 from pandas_highcharts.core import serialize
 import os
@@ -76,8 +76,25 @@ def get_geojson():
     return data["result"]
 
 
+@ensure_csrf_cookie
 def home(request):
-    return render(request, 'index.html', )
+    from dssat.models import ForecastReport
+    forecast_report = (
+        ForecastReport.objects
+        .filter(is_published=True)
+        .prefetch_related('metrics')
+        .first()
+    )
+    return render(request, 'index.html', {
+        'forecast_report': forecast_report,
+        'enable_slide_panel': config.get('ENABLE_SLIDE_PANEL', False),
+    })
+
+
+def economic(request):
+    """Standalone economic-analysis page (client-side mock), used by the
+    slide-in panel's Economic tab. No DB access required."""
+    return render(request, 'economic.html', {'admin1': request.GET.get('county', '')})
 
 
 @csrf_exempt
@@ -138,8 +155,45 @@ def sensitivity_charts(request):
         desc = ""
         # print(cultivars, cultivars_codes)
         max_date = datetime.today() + timedelta(30)
-        # Render the response
-        return render(request, 'sensitivity_chart.html', {
+
+        # Raw forecast data as JSON for the Chart.js panel renderer (fragment mode).
+        yield_json = None
+        stress_json = None
+        if request.GET.get('fragment'):
+            import numpy as np
+            from dssatservice.ui.plot import DEV_STAGES, DEV_STAGES_LABELS
+            fr = session.adminBase.forecast_results
+            fr = fr.loc[fr.MAT != -99]
+            harwt = fr.HARWT.astype(float) / 1000.0
+            counts, bins = np.histogram(harwt, bins=5)
+            total = counts.sum() or 1
+            probs = counts / total
+            dist = [
+                {'low': round(float(bins[n]), 2), 'high': round(float(bins[n + 1]), 2), 'p': float(probs[n])}
+                for n in range(len(counts))
+            ]
+            obs = session.adminBase.obs_reference
+            refs = None
+            if not any(np.isnan(obs)):
+                refs = {'min': round(float(obs[0] / 1000), 2), 'max': round(float(obs[2] / 1000), 2)}
+            yield_json = json.dumps({'dist': dist, 'mean': round(float(harwt.mean()), 2), 'refs': refs})
+
+            ov = session.adminBase.forecast_overview.copy()
+            ov['watStress'] = ov[['stressWatPho', 'stressWatGro']].sum(axis=1)
+            ov['nitStress'] = ov[['stressNitPhto', 'stressNitGro']].sum(axis=1)
+            water = (100 * ov.groupby('devPhase')['watStress'].mean()).to_dict()
+            nitro = (100 * ov.groupby('devPhase')['nitStress'].mean()).to_dict()
+            stress_json = json.dumps({
+                'stages': list(DEV_STAGES_LABELS),
+                'water': [round(float(water.get(s) or 0), 1) for s in DEV_STAGES],
+                'nitrogen': [round(float(nitro.get(s) or 0), 1) for s in DEV_STAGES],
+            })
+
+        # Render the response (fragment = panel-embedded content only)
+        template = 'partials/sensitivity_panel.html' if request.GET.get('fragment') else 'sensitivity_chart.html'
+        return render(request, template, {
+            'yield_json': yield_json,
+            'stress_json': stress_json,
             'admin1': admin1_name,
             'admin1_country': admin1_country.title(),
             'cultivar_types': cultivar_types,  # Placeholder, modify as needed
@@ -241,7 +295,8 @@ def irrigation_charts(request):
             if conn:
                 conn.close()
 
-        return render(request, 'irrigation_chart.html', context)
+        template = 'partials/irrigation_panel.html' if request.GET.get('fragment') else 'irrigation_chart.html'
+        return render(request, template, context)
 
     # If GET or other methods, render the page with an empty context
     return render(request, 'irrigation_chart.html', {})
